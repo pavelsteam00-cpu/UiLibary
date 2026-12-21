@@ -67,7 +67,7 @@ local Ui = (function()
         text       = Color3.fromRGB(242, 242, 244),
         muted      = Color3.fromRGB(151, 151, 154),
         outline    = Color3.fromRGB(26, 26, 29),
-        accent     = Color3.fromRGB(255, 200, 255),
+        accent     = Color3.fromRGB(255, 255, 255),
         ink        = Color3.fromRGB(8, 11, 19),
     }
 
