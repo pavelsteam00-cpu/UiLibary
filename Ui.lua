@@ -133,6 +133,10 @@ local Ui = (function()
         local c = round(x)
         if c then c.CornerRadius = UDim.new(.5, 0) end
     end
+    local function softSquare(x)
+        local c = round(x)
+        if c then c.CornerRadius = UDim.new(0, 12) end
+    end
 
     local function pad(x, l, r, t, b)
         if not x then return end
@@ -232,9 +236,8 @@ local Ui = (function()
     end
 
     local function watermarkName(value)
-        local name = tostring(value or "skid.cc"):match("^%s*(.-)%s*$")
-        if name:lower():match("^skid%s*%.%s*cc$") then return "Skid.cc" end
-        return name ~= "" and name or "Skid.cc"
+        local name = tostring(value or "UI"):match("^%s*(.-)%s*$")
+        return name ~= "" and name or "UI"
     end
 
     local function featureName(name, section)
@@ -521,7 +524,7 @@ local Ui = (function()
                 Position = UDim2.fromOffset((radius and radius >= 25 and 4 or 0) - extra / 2, (radius and radius >= 25 and 4 or 0) - extra / 2),
                 Size = UDim2.new(1, extra - (radius and radius >= 25 and 8 or 0), 1, extra - (radius and radius >= 25 and 8 or 0)), ZIndex = 1,
             }, "accent")
-            if radius and radius >= 25 then circle(f) else round(f, radius + extra / 2) end
+            if radius and radius >= 25 then softSquare(f) else round(f, radius + extra / 2) end
             parts[i] = f
         end
         return function(enabled, instant)
@@ -776,7 +779,7 @@ local Ui = (function()
                     1 + t.Scale + b.Scale, t.Offset + b.Offset)
             end
         end
-        if radius and radius >= 25 then circle(glow) else round(glow, radius or 4) end
+        if radius and radius >= 25 then softSquare(glow) else round(glow, radius or 4) end
         create("UIGradient", {
             Rotation = 90,
             Transparency = NumberSequence.new({
@@ -1603,7 +1606,7 @@ local Ui = (function()
 
     function Ui.new(options)
         options = options or {}
-        assert(player, "Skid.cc Ui must run on the roblox client")
+        assert(player, "UI must run on the roblox client")
 
         local self = setmetatable({
             colors        = table.clone(defaults),
@@ -1618,7 +1621,7 @@ local Ui = (function()
             tweenGoals    = setmetatable({}, {__mode = "k"}),
             easing        = Enum.EasingStyle.Quint,
             visible       = true,
-            configFolder  = options.ConfigFolder or "Skid.cc",
+            configFolder  = options.ConfigFolder or "UI",
             toggleKey     = keyOf(options.ToggleKey or "RightShift"),
             size          = Vector2.new(600, 600),
         }, Ui)
@@ -1628,14 +1631,14 @@ local Ui = (function()
         self.accent = self.colors.accent
 
         self.gui = create("ScreenGui", {
-            Name = "Skid.cc_" .. HttpService:GenerateGUID(false),
+            Name = "UI_" .. HttpService:GenerateGUID(false),
             IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false,
             DisplayOrder = 1000, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
         })
         local parentGui = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 10)
         if not parentGui then
             self.gui:Destroy()
-            error("Skid.cc Ui: PlayerGui unavailable", 0)
+            error("UI: PlayerGui unavailable", 0)
         end
         self.gui.Parent = parentGui
 
@@ -1711,7 +1714,7 @@ local Ui = (function()
         self.tabButtons = create("ScrollingFrame", {
             BackgroundTransparency = 1, BorderSizePixel = 0,
             Position = UDim2.fromOffset(4, 3),
-            Size = UDim2.new(1, -204, 0, 46),
+            Size = UDim2.new(1, -48, 0, 46),
             CanvasSize = UDim2.new(),
             AutomaticCanvasSize = Enum.AutomaticSize.X,
             ScrollingDirection = Enum.ScrollingDirection.X,
@@ -1741,10 +1744,27 @@ local Ui = (function()
         self.searchBox = self:_input(self.toolbar, "Search for a feature", "", "sidebar", true)
         self.searchBox.AnchorPoint = Vector2.new(1, 0)
         self.searchBox.Position = UDim2.new(1, -12, 0, 11)
-        self.searchBox.Size = UDim2.fromOffset(190, 30)
+        self.searchBox.Size = UDim2.fromOffset(30, 30)
+        self.searchBox.TextTransparency = 1
+        self.searchBox.PlaceholderText = ""
         self.searchBox:FindFirstChildOfClass("UIPadding").PaddingLeft = UDim.new(0, 31)
         local si = self:_icon(self.searchBox, "search", 14)
-        si.Position = UDim2.new(0, 15, .5, 0)
+        si.Position = UDim2.fromScale(.5, .5)
+        self:_connect(self.searchBox.Focused, function()
+            si.Visible = false
+            self.searchBox.TextTransparency = 0
+            self.searchBox.PlaceholderText = "Search for a feature"
+            self:_tween(self.searchBox, {Size = UDim2.fromOffset(190, 30)}, .25)
+            self:_tween(self.tabButtons, {Size = UDim2.new(1, -204, 0, 46)}, .25)
+        end)
+        self:_connect(self.searchBox.FocusLost, function()
+            if self.searchBox.Text ~= "" then return end
+            si.Visible = true
+            self.searchBox.TextTransparency = 1
+            self.searchBox.PlaceholderText = ""
+            self:_tween(self.searchBox, {Size = UDim2.fromOffset(30, 30)}, .25)
+            self:_tween(self.tabButtons, {Size = UDim2.new(1, -48, 0, 46)}, .25)
+        end)
 
         self.contents = self:_frame(main, {
             BackgroundTransparency = 1, ClipsDescendants = true,
@@ -1940,7 +1960,7 @@ local Ui = (function()
         return self
     end
 
-    function Ui:_previewContext()
+    function Ui:_extensionContext()
         return {create = create, round = round, menuName = menuName,
             player = player, Players = Players, Input = Input, RunService = RunService}
     end
@@ -2012,7 +2032,7 @@ local Ui = (function()
                 if self.tooltipPanel then self.tooltipPanel.Visible = false end
             end
             self.visible = not not visible
-            if self._syncESPPreviewVisibility then self:_syncESPPreviewVisibility() end
+            if self._extensionVisibilityChanged then self:_extensionVisibilityChanged() end
             self.keybindDirty = true
             self.visibilityToken = (self.visibilityToken or 0) + 1
             local token = self.visibilityToken
@@ -2309,7 +2329,7 @@ local Ui = (function()
             AutoButtonColor = false, Text = "", BorderSizePixel = 0,
             Position = UDim2.fromOffset(4, 4), Size = UDim2.fromOffset(42, 42), ZIndex = 3,
         }, slot)
-        circle(b)
+        softSquare(b)
         self:_hoverGlow(b, 25)
         local root, tint = self:_icon(b, icon or "users", 26)
         if title:lower() == "players" then
@@ -2435,6 +2455,7 @@ local Ui = (function()
                 heading.Size = UDim2.new(1, -52, 1, 0)
                 local arrow = ui:_icon(head, "chevron", 14, "muted")
                 arrow.Position = UDim2.new(1, -22, .5, 0)
+                arrow.Rotation = 180
                 arrow.ZIndex = 6
                 local headerButton = create("TextButton", {
                     BackgroundTransparency = 1, Text = "", AutoButtonColor = false,
@@ -2463,7 +2484,7 @@ local Ui = (function()
                     ui = ui, tab = self, title = sectionTitle,
                     path = self.page.title .. "/" .. self.title .. "/" .. sectionTitle,
                     holder = holder, items = items, column = self.columns[column],
-                    scroll = scroll, maxHeight = maxHeight, collapsed = true,
+                    scroll = scroll, maxHeight = maxHeight, collapsed = false,
                 }, Section)
                 function section:SetCollapsed(value)
                     value = value == true
@@ -2577,7 +2598,7 @@ local Ui = (function()
             end
             self.selectedPage = page
             self.selectedTab = tab
-            if self._syncESPPreviewVisibility then self:_syncESPPreviewVisibility() end
+            if self._extensionVisibilityChanged then self:_extensionVisibilityChanged() end
             page.lastTab = tab
             self.keybindDirty = true
             self.selectToken = (self.selectToken or 0) + 1
@@ -3203,6 +3224,7 @@ local Ui = (function()
             for name, btn in pairs(modeButtons) do
                 local selected = (name == obj.Mode)
                 btn:SetAttribute("Selected", selected)
+                btn.TextColor3 = selected and ui.colors.ink or ui.colors.text
             end
         end
         function obj:GetConfig()
@@ -4878,13 +4900,19 @@ local Ui = (function()
         details.TextYAlignment = Enum.TextYAlignment.Top
 
         local selected, status = nil, {}
-        local ownerNames = {shot5675 = true, captain08 = true, knightsinteractive = true}
+        local ownerNames = {}
+        if type(options.OwnerNames) == "table" then
+            for key, value in pairs(options.OwnerNames) do
+                local name = type(key) == "number" and value or (value and key or nil)
+                if type(name) == "string" then ownerNames[name:lower()] = true end
+            end
+        end
         local function staffTag(p)
             if p:GetAttribute("Admin") == true then
-                return ownerNames[p.Name:lower()] and "[OWNER]" or "[STAFF]"
+                return ownerNames[p.Name:lower()] and "[Owner]" or "[Staff]"
             end
-            if p:GetAttribute("ModPanel") == true then return "[MOD]" end
-            return "[PLAYER]"
+            if p:GetAttribute("ModPanel") == true then return "[Mod]" end
+            return "[Player]"
         end
         local function playerRank(p)
             if p == player then return 0 end
@@ -5065,33 +5093,6 @@ local Ui = (function()
             local indexPath = self.configFolder .. "/.config-index.json"
             if type(isfile) ~= "function" or isfile(indexPath) then
                 pcall(delfile, indexPath)
-            end
-        end
-        if self.configFolder == "Skid.cc" and not self._legacyConfigsChecked then
-            self._legacyConfigsChecked = true
-            if type(listfiles) == "function" and type(readfile) == "function" and type(writefile) == "function" then
-                local ok, files = pcall(listfiles, "SkidHub")
-                if ok and type(files) == "table" then
-                    for _, path in ipairs(files) do
-                        if type(path) == "string" then
-                            local name = path:gsub("\\", "/"):match("([^/]+%.[jJ][sS][oO][nN])$")
-                            if name then
-                                local dest = self.configFolder .. "/" .. name
-                                local exists = false
-                                if type(isfile) == "function" then
-                                    local checked, present = pcall(isfile, dest)
-                                    exists = checked and present == true
-                                end
-                                if not exists then
-                                    local loaded, source = pcall(readfile, path)
-                                    if loaded and type(source) == "string" and source:find("%S") then
-                                        pcall(writefile, dest, source)
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
             end
         end
     end
@@ -5458,7 +5459,7 @@ local Ui = (function()
 
     Ui.Section = Section
     Ui.Version = "2.0"
-    Ui.Description = "skid.cc interface library"
+    Ui.Description = "UI library"
     return Ui
 end)()
 
