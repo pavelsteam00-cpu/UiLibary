@@ -1743,8 +1743,8 @@ local Ui = (function()
 
         self.searchBox = self:_input(self.toolbar, "Search for a feature", "", "sidebar", true)
         self.searchBox.AnchorPoint = Vector2.new(1, 0)
-        self.searchBox.Position = UDim2.new(1, -12, 0, 11)
-        self.searchBox.Size = UDim2.fromOffset(30, 30)
+        self.searchBox.Position = UDim2.new(1, -12, 0, 13)
+        self.searchBox.Size = UDim2.fromOffset(26, 26)
         self.searchBox.TextTransparency = 1
         self.searchBox.PlaceholderText = ""
         self.searchBox:FindFirstChildOfClass("UIPadding").PaddingLeft = UDim.new(0, 31)
@@ -1754,7 +1754,7 @@ local Ui = (function()
             si.Visible = false
             self.searchBox.TextTransparency = 0
             self.searchBox.PlaceholderText = "Search for a feature"
-            self:_tween(self.searchBox, {Size = UDim2.fromOffset(190, 30)}, .25)
+            self:_tween(self.searchBox, {Size = UDim2.fromOffset(170, 26)}, .25)
             self:_tween(self.tabButtons, {Size = UDim2.new(1, -204, 0, 46)}, .25)
         end)
         self:_connect(self.searchBox.FocusLost, function()
@@ -1762,7 +1762,7 @@ local Ui = (function()
             si.Visible = true
             self.searchBox.TextTransparency = 1
             self.searchBox.PlaceholderText = ""
-            self:_tween(self.searchBox, {Size = UDim2.fromOffset(30, 30)}, .25)
+            self:_tween(self.searchBox, {Size = UDim2.fromOffset(26, 26)}, .25)
             self:_tween(self.tabButtons, {Size = UDim2.new(1, -48, 0, 46)}, .25)
         end)
 
@@ -5464,4 +5464,3 @@ local Ui = (function()
 end)()
 
 return Ui
-
