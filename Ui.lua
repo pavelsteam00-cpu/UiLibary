@@ -1742,6 +1742,7 @@ local Ui = (function()
         self._tabWheelEnabled = true
 
         self.searchBox = self:_input(self.toolbar, "Search for a feature", "", "sidebar", true)
+        self.searchBox.BackgroundTransparency = 1
         self.searchBox.AnchorPoint = Vector2.new(1, 0)
         self.searchBox.Position = UDim2.new(1, -12, 0, 13)
         self.searchBox.Size = UDim2.fromOffset(26, 26)
@@ -1784,6 +1785,7 @@ local Ui = (function()
         nl.VerticalAlignment = Enum.VerticalAlignment.Bottom
 
         self.searchPanel = self:_makePopup(420, 180)
+        self.searchPanel.BackgroundColor3 = self.colors.background
         self.searchList = create("ScrollingFrame", {
             BackgroundTransparency = 1, BorderSizePixel = 0,
             Size = UDim2.fromScale(1, 1),
