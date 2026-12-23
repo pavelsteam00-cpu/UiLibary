@@ -2086,7 +2086,7 @@ local Ui = (function()
     function Ui:_makePopup(width, height)
         local x = create("CanvasGroup", {
             BackgroundColor3 = self.colors.raised, BorderSizePixel = 0,
-            Visible = false, GroupTransparency = 1,
+            Visible = false, Active = true, GroupTransparency = 1,
             Size = UDim2.fromOffset(width, height), ClipsDescendants = true,
         }, self.popupLayer)
         self:_bind(x, "BackgroundColor3", "raised")
@@ -2126,6 +2126,7 @@ local Ui = (function()
                     entry.open = false
                 end
             end
+            self.popupLayer.Active = #self.popups > 0
         end)
     end
 
@@ -2197,6 +2198,7 @@ local Ui = (function()
             end
 
             table.insert(self.popups, popupEntry)
+            self.popupLayer.Active = true
             self:_tween(panel, {
                 GroupTransparency = 0,
                 Position = UDim2.fromOffset(x, y),
