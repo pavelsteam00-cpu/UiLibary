@@ -2132,7 +2132,6 @@ local Ui = (function()
                     entry.open = false
                 end
             end
-            self.popupLayer.Active = #self.popups > 0
             self.popupBlocker.Visible = #self.popups > 0
         end)
     end
@@ -2220,7 +2219,6 @@ local Ui = (function()
             end
 
             table.insert(self.popups, popupEntry)
-            self.popupLayer.Active = true
             self.popupBlocker.Visible = true
             self:_tween(panel, {
                 GroupTransparency = 0,
