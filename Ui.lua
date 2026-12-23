@@ -1781,6 +1781,12 @@ local Ui = (function()
             Name = "PopupLayer", BackgroundTransparency = 1,
             Size = UDim2.fromScale(1, 1), ZIndex = 100, ClipsDescendants = false,
         })
+        self.popupBlocker = create("TextButton", {
+            Name = "PopupBlocker", BackgroundTransparency = 1, Text = "",
+            AutoButtonColor = false, Active = true, Modal = true, Visible = false,
+            Size = UDim2.fromScale(1, 1), ZIndex = 1,
+        }, self.popupLayer)
+        self:_connect(self.popupBlocker.Activated, function() self:ClosePopup() end)
         self.notifications = self:_frame(self.root, {
             BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, 1),
             Position = UDim2.new(0, 10, 1, -10),
@@ -2127,12 +2133,28 @@ local Ui = (function()
                 end
             end
             self.popupLayer.Active = #self.popups > 0
+            self.popupBlocker.Visible = #self.popups > 0
         end)
     end
 
     function Ui:ClosePopup()
         self:_cancelPointers()
         self:_closeAfter(0)
+    end
+
+    function Ui:_popupOccludes(gui)
+        local point = Input:GetMouseLocation()
+        for _, entry in ipairs(self.popups) do
+            local panel = entry.panel
+            if entry.open and panel and panel.Visible and not gui:IsDescendantOf(panel) then
+                local p, size = panel.AbsolutePosition, panel.AbsoluteSize
+                if point.X >= p.X and point.X <= p.X + size.X
+                    and point.Y >= p.Y and point.Y <= p.Y + size.Y then
+                    return true
+                end
+            end
+        end
+        return false
     end
 
     function Ui:_openPopup(anchor, panel, width, height, owner, onClose)
@@ -2199,6 +2221,7 @@ local Ui = (function()
 
             table.insert(self.popups, popupEntry)
             self.popupLayer.Active = true
+            self.popupBlocker.Visible = true
             self:_tween(panel, {
                 GroupTransparency = 0,
                 Position = UDim2.fromOffset(x, y),
@@ -2726,8 +2749,10 @@ local Ui = (function()
         local b = self.ui:_button(row, options.Text or "Button", false, options.Preset)
         b.Size = UDim2.fromScale(1, 1)
         self.ui:_hoverGlow(b)
-        local obj = {Instance = row, Button = b}
-        function obj:Press() if row and row.Parent then invoke(options.Callback) end end
+        local obj = {Instance = row, Button = b, _ui = self.ui}
+        function obj:Press()
+            if row and row.Parent and not self._ui:_popupOccludes(row) then invoke(options.Callback) end
+        end
         self.ui:_ownedConnect(row, b.Activated, function() safe(function() obj:Press() end) end)
         return self.ui:_register(self, "Button", options.Text, obj, options)
     end
@@ -2870,11 +2895,13 @@ local Ui = (function()
         end
         function obj:Get() return state end
         function obj:Toggle() return self:Set(not state) end
-        ui:_ownedConnect(row, track.Activated, function() safe(function() obj:Toggle() end) end)
+        ui:_ownedConnect(row, track.Activated, function()
+            if not ui:_popupOccludes(row) then safe(function() obj:Toggle() end) end
+        end)
         ui:_ownedConnect(row, caption.InputBegan, function(input)
             if input.UserInputType == Enum.UserInputType.MouseButton1
                 or input.UserInputType == Enum.UserInputType.Touch then
-                safe(function() obj:Toggle() end)
+                if not ui:_popupOccludes(row) then safe(function() obj:Toggle() end) end
             end
         end)
         local repaint = function() paint(false) end
@@ -3013,6 +3040,7 @@ local Ui = (function()
         ui:_ownedConnect(row, bar.InputBegan, function(input)
             if input.UserInputType ~= Enum.UserInputType.MouseButton1
                 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+            if ui:_popupOccludes(row) then return end
             ui:_beginControlDrag(obj, input, bar, update, function() active = nil end)
             local n = valueAt(input)
             active = isRange
