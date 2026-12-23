@@ -710,14 +710,20 @@ local Ui = (function()
         return root, setTint
     end
 
-    function Ui:_button(parent, text, isTab)
+    local function presetColor(preset)
+        if preset == "Yellow" then return Color3.fromRGB(255, 196, 92) end
+        if preset == "Red" then return Color3.fromRGB(210, 45, 55) end
+        return nil
+    end
+
+    function Ui:_button(parent, text, isTab, preset)
         local b = create("TextButton", {
             BackgroundColor3 = self.colors.raised, BorderSizePixel = 0,
-            Text = menuName(text), TextColor3 = self.colors.text,
+            Text = menuName(text), TextColor3 = presetColor(preset) or self.colors.text,
             Font = Enum.Font.ArialBold, TextSize = 12, AutoButtonColor = false,
         }, parent)
         round(b, 4)
-        if not isTab then self:_bind(b, "TextColor3", "text") end
+        if not isTab and not presetColor(preset) then self:_bind(b, "TextColor3", "text") end
         local scale = create("UIScale", {Scale = 1}, b)
         local owned = {}
         local function connect(signal, callback)
@@ -2715,7 +2721,7 @@ local Ui = (function()
         options = type(options) == "table" and options or {Text = tostring(options)}
         options.Callback = options.Callback or options.Func
         local row = self:_row(30)
-        local b = self.ui:_button(row, options.Text or "Button")
+        local b = self.ui:_button(row, options.Text or "Button", false, options.Preset)
         b.Size = UDim2.fromScale(1, 1)
         self.ui:_hoverGlow(b)
         local obj = {Instance = row, Button = b}
@@ -2795,7 +2801,7 @@ local Ui = (function()
             Size = UDim2.fromOffset(12, 12), ZIndex = 4,
         }, "muted")
         pill(thumb)
-        local caption = ui:_text(row, menuName(options.Text or "toggle"))
+        local caption = ui:_text(row, menuName(options.Text or "toggle"), nil, presetColor(options.Preset) or "text")
         caption.Position = UDim2.fromOffset(46, 0)
         caption.Size = UDim2.new(1, -46, 1, 0)
 
