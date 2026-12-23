@@ -5463,10 +5463,6 @@ local Ui = (function()
             self.pendingTasks[thread] = nil
             if type(task.cancel) == "function" then pcall(task.cancel, thread) end
         end
-        safe(function()
-            for _, callback in ipairs(self.unloadCallbacks or {}) do invoke(callback) end
-            table.clear(self.unloadCallbacks or {})
-        end)
         for _, control in ipairs(self.keybinds) do safe(function() control:Reset() end) end
         for _, widget in pairs(self.widgets) do
             if widget.Kind == "Toggle" then
@@ -5474,6 +5470,10 @@ local Ui = (function()
                 if ok and v then safe(function() widget:Set(false) end) end
             end
         end
+        safe(function()
+            for _, callback in ipairs(self.unloadCallbacks or {}) do invoke(callback) end
+            table.clear(self.unloadCallbacks or {})
+        end)
         self.destroyed = true
         self.Unloaded = true
         for _, c in ipairs(self.connections) do pcall(function() c:Disconnect() end) end
