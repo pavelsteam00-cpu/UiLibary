@@ -711,8 +711,9 @@ local Ui = (function()
     end
 
     local function presetColor(preset)
-        if preset == "Yellow" then return Color3.fromRGB(255, 196, 92) end
-        if preset == "Red" then return Color3.fromRGB(210, 45, 55) end
+        preset = type(preset) == "string" and preset:lower() or "default"
+        if preset == "yellow" then return Color3.fromRGB(255, 196, 92) end
+        if preset == "red" then return Color3.fromRGB(210, 45, 55) end
         return nil
     end
 
@@ -2265,6 +2266,21 @@ local Ui = (function()
             obj.ThemeRole = kind == "Color" and self.colors[options.ThemeRole] and options.ThemeRole or nil
             obj.ConfigList = options.ConfigList == true
             obj.Save = options.Save ~= false and not obj.ConfigList and kind ~= "Button" and kind ~= "Label"
+            local color = presetColor(options.Preset)
+            if color then
+                local label = menuName(options.Text or title or kind)
+                for _, node in ipairs(obj.Instance:GetDescendants()) do
+                    if (node:IsA("TextLabel") or node:IsA("TextButton")) and node.Text == label then
+                        for bindingIndex = #self.bindings, 1, -1 do
+                            local binding = self.bindings[bindingIndex]
+                            if binding.x == node and binding.property == "TextColor3" then
+                                table.remove(self.bindings, bindingIndex)
+                            end
+                        end
+                        node.TextColor3 = color
+                    end
+                end
+            end
             self.widgets[flag] = obj
             if title and title ~= "" then
                 table.insert(self.features, {name = title, section = section, obj = obj})
@@ -2480,7 +2496,7 @@ local Ui = (function()
                     BorderSizePixel = 0, Position = UDim2.new(0, 0, 1, -4),
                     Size = UDim2.new(1, 0, 0, 4),
                 }, "raised")
-                local heading = ui:_text(head, menuName(sectionTitle), nil, options.TitleColor)
+                local heading = ui:_text(head, menuName(sectionTitle), nil, presetColor(options.Preset) or options.TitleColor)
                 heading.Position = UDim2.fromOffset(14, 0)
                 heading.Size = UDim2.new(1, -52, 1, 0)
                 local arrow = ui:_icon(head, "chevron", 14, "muted")
