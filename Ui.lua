@@ -1707,7 +1707,8 @@ local Ui = (function()
         self.sideItems = self:_frame(sidebar, {
             BackgroundTransparency = 1, AnchorPoint = Vector2.new(0, .5),
             Position = UDim2.new(0, 5, .5, 0),
-            Size = UDim2.fromOffset(50, 224),
+            Size = UDim2.fromOffset(50, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
         })
         layout(self.sideItems, 8)
 
@@ -2404,7 +2405,6 @@ local Ui = (function()
             if target then self:Select(page, target) end
         end)
         table.insert(self.pages, page)
-        self.sideItems.Size = UDim2.fromOffset(50, #self.pages * 58 - 8)
         table.insert(self.repaint, function()
             safe(function()
                 local selected = self.selectedPage == page
