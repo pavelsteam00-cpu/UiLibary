@@ -1651,6 +1651,16 @@ local Ui = (function()
 
         self.root = self:_frame(self.gui, {BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1)})
         self.rootScale = create("UIScale", {Scale = 1}, self.root)
+        self.menuCursor = create("ImageLabel", {
+            Name = "MenuCursor", Visible = false, BackgroundTransparency = 1,
+            BorderSizePixel = 0, Image = "http://www.roblox.com/asset/?id=5545698398",
+            Size = UDim2.fromOffset(36, 36), ZIndex = 10000,
+        }, self.gui)
+        self.cursorBindingName = "MenuCursor_" .. HttpService:GenerateGUID(false)
+        RunService:BindToRenderStep(self.cursorBindingName, Enum.RenderPriority.Camera.Value + 1, function()
+            if self.destroyed or self.destroying then return end
+            self:_syncMenuCursor()
+        end)
 
         local function fit()
             safe(function()
@@ -1972,6 +1982,7 @@ local Ui = (function()
         end)
 
         self:_tween(self.window, {GroupTransparency = 0}, .45, Enum.EasingStyle.Quint)
+        self:_syncMenuCursor()
         return self
     end
 
@@ -2031,6 +2042,31 @@ local Ui = (function()
 
     function Ui:SetAccent(color) self:SetThemeColor("accent", color) end
 
+    function Ui:_syncMenuCursor()
+        if not self.menuCursor then return end
+        if self.visible then
+            if not self.cursorOwned then
+                self.previousMouseBehavior = Input.MouseBehavior
+                self.previousMouseIcon = Input.MouseIconEnabled
+                self.cursorOwned = true
+            end
+            if Input.MouseBehavior ~= Enum.MouseBehavior.Default then
+                Input.MouseBehavior = Enum.MouseBehavior.Default
+            end
+            if Input.MouseIconEnabled then Input.MouseIconEnabled = false end
+            local mouse = Input:GetMouseLocation()
+            self.menuCursor.Position = UDim2.fromOffset(mouse.X - 18, mouse.Y - 18)
+            self.menuCursor.Visible = true
+        else
+            self.menuCursor.Visible = false
+            if self.cursorOwned then
+                Input.MouseIconEnabled = self.previousMouseIcon
+                Input.MouseBehavior = self.previousMouseBehavior
+                self.cursorOwned = false
+            end
+        end
+    end
+
     function Ui:SetVisible(visible)
         if self.destroyed then return end
         safe(function()
@@ -2047,6 +2083,7 @@ local Ui = (function()
                 if self.tooltipPanel then self.tooltipPanel.Visible = false end
             end
             self.visible = not not visible
+            self:_syncMenuCursor()
             if self._extensionVisibilityChanged then self:_extensionVisibilityChanged() end
             self.keybindDirty = true
             self.visibilityToken = (self.visibilityToken or 0) + 1
@@ -5490,6 +5527,9 @@ local Ui = (function()
             for _, callback in ipairs(self.unloadCallbacks or {}) do invoke(callback) end
             table.clear(self.unloadCallbacks or {})
         end)
+        self.visible = false
+        self:_syncMenuCursor()
+        if self.cursorBindingName then RunService:UnbindFromRenderStep(self.cursorBindingName) end
         self.destroyed = true
         self.Unloaded = true
         for _, c in ipairs(self.connections) do pcall(function() c:Disconnect() end) end
