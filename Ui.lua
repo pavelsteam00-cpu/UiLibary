@@ -2044,24 +2044,47 @@ local Ui = (function()
 
     function Ui:_syncMenuCursor()
         if not self.menuCursor then return end
+        if not self.menuCameraController and os.clock() >= (self.cameraControllerRetryAt or 0) then
+            self.cameraControllerRetryAt = os.clock() + 1
+            pcall(function()
+                local controllers = game:GetService("ReplicatedStorage"):FindFirstChild("Controllers")
+                local module = controllers and controllers:FindFirstChild("CameraController")
+                if module then self.menuCameraController = require(module) end
+            end)
+        end
         if self.visible then
+            self.menuCursor.Visible = true
             if not self.cursorOwned then
                 self.previousMouseBehavior = Input.MouseBehavior
                 self.previousMouseIcon = Input.MouseIconEnabled
                 self.cursorOwned = true
             end
-            if Input.MouseBehavior ~= Enum.MouseBehavior.Default then
-                Input.MouseBehavior = Enum.MouseBehavior.Default
+            pcall(function()
+                if Input.MouseBehavior ~= Enum.MouseBehavior.Default then
+                    Input.MouseBehavior = Enum.MouseBehavior.Default
+                end
+            end)
+            local controller = self.menuCameraController
+            if controller and type(controller.setForceLockOverride) == "function" then
+                pcall(controller.setForceLockOverride, "BloxStrikeUI", true)
+            elseif controller and type(controller.SetForceLockOverride) == "function" then
+                pcall(controller.SetForceLockOverride, controller, "BloxStrikeUI", true)
             end
-            if Input.MouseIconEnabled then Input.MouseIconEnabled = false end
+            pcall(function() Input.MouseIconEnabled = false end)
             local mouse = Input:GetMouseLocation()
             self.menuCursor.Position = UDim2.fromOffset(mouse.X - 18, mouse.Y - 18)
             self.menuCursor.Visible = true
         else
             self.menuCursor.Visible = false
             if self.cursorOwned then
-                Input.MouseIconEnabled = self.previousMouseIcon
-                Input.MouseBehavior = self.previousMouseBehavior
+                local controller = self.menuCameraController
+                if controller and type(controller.setForceLockOverride) == "function" then
+                    pcall(controller.setForceLockOverride, "BloxStrikeUI", false)
+                elseif controller and type(controller.SetForceLockOverride) == "function" then
+                    pcall(controller.SetForceLockOverride, controller, "BloxStrikeUI", false)
+                end
+                pcall(function() Input.MouseIconEnabled = self.previousMouseIcon end)
+                pcall(function() Input.MouseBehavior = self.previousMouseBehavior end)
                 self.cursorOwned = false
             end
         end
