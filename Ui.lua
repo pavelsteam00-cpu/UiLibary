@@ -538,111 +538,44 @@ local Ui = (function()
         end
     end
 
-    local function snowPixels()
-        local rows = {
-            "",
-            "",
-            "",
-            ".466.//////+++",
-            ".25./////////////////////+//.421.//////////////////+//++/++/++/+//++/++/99+78999+9++",
-            ".25.///++////////////////9++89+//////++/++////////////////.410.//////++/99+99+9++99+78+78+89+78+78+99+89+99+7896796899++++/+/////",
-            ".23.////////////+/////9++89+++/789789++////9++9++++/++/++/+//++/++///////.260.//////////////////++/.138.//////////////////+//88+9++99+89+89+78+67989+88+89+89+9++78+89+9++9++////////////+//+++.1.///.3.//////+///////////",
-            ".22.///++/+////////++/++/89+78989+5796799++++/9++++/99+++/++/9++78999+++/+/////666.256./////////////////////9++89+9++99+.10.///.124.//////////////////9++++/89+99+9+/9++89+68978978+89+89+99+99+78967978989+++/++/89+9++99+99+///9++++//////////9++9++++/89+++///////",
-            ".20.//////++/++/++/9++++/9+/9++78978989+78967999+9++99+++/99+78999+89+67978967989+67999+99+9++++////.114.///.1.///////////////.2.///.127.//////////////////+//9++89+57967978+9+/+//+//+//9+////+//+///////////+//++////.118.////////////////////////+//++/9++78978978+9++89+9++89+78978+78989+99+89+89+89+89+89+78+78999+89+89+9++89+9+/9+/++///////+//++/9+++//99++//+//////////////.83.////////////////////////////////////+9+",
-            ".19.//////+//++/++/+//++/89+89+78978+89+88+57857978978989+9++89+88+89+78957856857957946868978978+89++++++/9++.112.///////////////++/9+/++////////////////99+0z0.121.//////////////////++/++/99+89+57857967988+78989+9++99+99+99+89+++///////89+++/++/++////+++.114.++////9+////+///////////9++89+78989+89+67957878989+78978967967957978978978967978+78+68978978978967989+9++99+99+9++++/++/9++99+89++++9++89+89+9+++//++////+//+//999.79.+++/////////+//++/++////++/++/++///////++/++////.10.mnnoop",
-            ".3.x15136679+////////++////////////////////////////+//++////++/++/99+88+67956846835846856835867978999+89+99+78967978999+67978989+89+78978989+78989+78957978999++//9++///////////////.101./////////++/9+///////++/89+78+78989+9++++/++/89+78+++///////.93./////////////////////+//++/99+//////.12./////////9++99+++////9++89+89+88+78+57945857857867967989+9+++//++/9++9++99+99+78+88+9++9++89++//+//++/+/////.1.778.106.//////++/9++9++78989+///+//9++89+68945857946835824735835835846846856824735725756846889+56857868967957957956967967946868978+89+6796799++9++78968978989+89+9++++/89+++/++/99+++////++////.72.///////////////99+89+89+///+//89+89+///++/++/99+89+9++89+89+//////.3.//////89+137036567",
-            ".2.346247689+//++/++/++/++////++/++/9+/9++++///////++////+/////++/89+++/67956835813724724735724735867967978978+67956878989+3584684684684685687895797897894684686899++78978989+99+++////////////////.79.///////////////.10.///////////////+/////99+//////9++78978978999+9++89+89+78967978999+///////////////.87.///////////////+/////++/99+99+679679///++/++/555.9./////////9++++/88+78978967946835857856835735735846889+67978978989+78989+89+78967957967967957967978989+89+89+9++++////////////////.101./////////++/89+56878978999+789578468247036468026136y15026z26z25y15z26357z26z160360362472474582472572474682473573586794685794684686796897895794683585684685686899++78978+99+99+99+78978989+++/788.69.//////+//++/99+9++78978+89+99+9++78978989+89+9++89+57967967989+99+9++/////////++/99+89+568247679",
-            ".2.78+46878989+89+89+89+89++++9++89+89+88+89++/////++/99+99+789679468579358147z26y15x05y25036036026136358358147247147136147z26y15y15z26z2624735735778+78957946857989+56846889+89+9++++/++/+//9++89+99+///.74.////////////+//++/++/78+89++////////.2.+++////////////////////////9++++/67989+9++99+68957989+9++89+56857946835835756878989+++/89+89+9+++////////////////////.2.///.57.///.2.+++.7.//////.3.//////////////////+//89+89+89+88+67978946846868999+67978+889.6.///99+++/++/++/99+789468247358358147036036z26x15z26z2624735825714724735735846857957835803614713703624746857989+9++78+++/9++++/++///////++////+//89+9+/.77.///++/++/++/++/++/++/////////////////////////////////////++/9++89+46856835845856846835835724735889+++/78967956889+99+89+579458568468137x05x05z25y15y15y15z26y15137036247137247147468358247247036136247036y15z26036036358468468358468358458357458679679679++/.9.///////////////777777++/222.48./////////++/+//9++78957935835824746835846846856989+67956846857935845867988+89+89+89+679579679568247468",
-            ".1.99+57803603646856857846867935757967924725746867978+789578579468458247147247137036247468468789789136147468137247136136026z26vz4uy3x15z26z26x05x05y1503624724724724735814735867956857967967978967957946889+89++++.8./////////.58.//////++/89+89+9++67957968946835825767967978989+99+9++9++89+99+89+89+9++99+689789468468468578568357147147357247568679247247z2514767978999+89+9++78+99+78+99+89+89+89+89+++/+//++/89+++/++////////////////++/+++.44.//////+//++/9++////////////+////////++/++/////////////++/++/++/9++++/89+89+89+78978+579458458358136z26136247147358568778.4.///9++9++89+78+57989+78968956867988+89+789578468247036x05x0513689+568147036247137147036y15136036137x0503613724745846835878988+78989+78989+67978967967978999+99++++89+9++667.8.+++///.57./////////++/99+78+57935835846835767989+9++//////+///////////+//89+89+789358458247z26y15z2502624778988+78999+89+++/89+89++++9++++/99+9++9++99+89+78+68946857978978967967989+78967989+78967968935857846824746856878+78+789789689579579147036z26137136z26026036036247357458679.5.+++//////++/9++89+89+78978978+99+88+++/89+89+89+889677.29.000.9./////////++/+//89+89+789247358247147036136147036z26136247136147026z26247036036357468357468357147036036x0502646889+",
-            ".1.89+468y1514778989+89+++/89+78956835846857956846867989+88+67957899+++/67989+78978+78967989+++/++/++////++/9++99+///++/9++78967956878989+789036026y15x05x05w04vz4x15x15y15y15257z26136136036036036026z2603635778989+89+89+++/+//9++68978957835857999+9+/9++++////++/++///////.27.///++/++/9++9++99+++//////////.8.//////++/89+89+67946835835746846868978+5796794583571361472474587894583583584683584583581371361471374685683572476795686899++9++++/89+57846824713603646835724735735824724703624735846846878956846846856878988+99+89+67956889+89+78+89+99+++/989.17.999.17.//////99+88+67935835757989+57967978989+99+89+89+78967978967989+78+679789568468468357357136136147247357147y15vz4w04z25026y1513635878++//++/99+89+57935735857889+++/+//+//99+++/++////+//++/+//++/78957956878+9++89+88+99+++/+++89+68957889+9++++/9++89+99+9++++/78+7896795684586795783571470261361472475685684684684685689++9+/+//9++89+89+6797896797899++++/9++89+++/999.48.//////+//78+78978967935824713635835767935713725757968978957978978+78978967957968978+78978957935846857989+78978967978967946856867989+89+78978978989+78+78978+789++///////+//++/++/+++9++///+//++/9++9++89+89+99+9++++////++/++/++/+//89+88++++568136x05wz4x05z26y15x05w04w05y15y15z26579++/9++9+/++/99+679789679458247357137147137147578789789468458568568679344.21./////////++/99+78978999+9++++/9++99+++////+//9++89+89+78+789689468357257z2645867989+++/9++89+67967935813724714724746889+9++89+9+/89+89+89+579247147137x05036789++/",
-            "55699+789026z266797899++9++//////++/++/++/++////9+++++9++++/99+9+++/////++/9++78956846845835856857967989+99+89+++/9++99+89+99+89+7897897899++679679578568247357257147247579036147247247579579568357468257y1503614746845856845856846835813614724714746846835846867956867978978+9+///////+//.1.999///.13./////////.3.///9+/89+89+89+78989+89+9++++/++/+++888.5.++/++/89+99+68967946846857967967968978989+78+++/++/99+78+6796896797896796794684683576797895794686799++++////++/99+9++///+/////++/++/+++++/++/9++57924735835835824724746824735824714724735735824713735735846867989+57946867957856856889+78978989+9++999.12.+++99+89+67999+++////9++666.8.+++++/++/++/89+46824724724724724746868945824746846846846856835835745846856867935845835856857825746856857989+78989+99+689468468789468y250361373586897895793581361475789++9++9++89+99+68968967957957957946845845856856845846845846878978978978989+78978989+89+9++++////++/++/99+++/+/////++/++/+//++/99+568137357247789568358036z2614745856878967956867935746845825724735735703625767989++/////.28.999999//////+++777.2.+++///++/9+++++////////////89+78+67935824724703613767989+99+67978978978989+67935713713603624788+///9++9++99+89+88+67967978967978978+689468357147579247147468468358458468468468568468468679++/89+78967967989+9++89+89+89+89+89+99+89+89+99+99+9++9++89+67988+68957989+67978978988+679568579578247257247136z2602614757967968978957956835745824713735803613624746878999+78989+89+89+67967989+89+999.3.777666.10.+/////9++89+68989+89+78967967978956846846857878978978+78957967946835835846867989+99+78978988+78978967957957889+89+89+89+89+89+99+9++89+78978+9+++//+//++/89+78+78956824746889+",
-            "9+/++/89+247y1524735856857878978967978989+78+99+88+78989+68978988+78+789568468357026z26x05x05x15z2603645835835756856868967956835724724713646856856857978967978989+78978+68967967967957978968968967978968956857835835835746845824756878956856889+78968956856867946846867989+67967978+99+89+89+89+89+78989+99+9++++/++////++/9++67978978978+68946857878999+99+89+89+67967946835878989+78978978957989+9++9++++/+//++/67956867978+9++67935846846846856835735724724735767967967978989+78978978978978978+99+9+/89+89+78978978989+99+99+78+89+89+89+89+78+68978967967989+78989+9++///9++99+89+89+89+68978978978957946835867989+78+89+89+89+89+78957957978957846856846846856867989+///+//.2./////////++/99+78968978956856824746856867945856888+9+/++/++/++/99+89+89+89+57846856845824724725735835878989+78978+78989+78+67978967978978978++//9++++/+++7899++++/++/++/+//++/99+89+67967968946856835724756856867967967999+9++78968978+78+++/99+679468357136247147z26z26026z26y15x05w04x15z26y15x05x15y15y1513645824724724724735767956857967968978978989+9++9++9++9++9++99+89+89+88+789789++/9++89+67967967946846868978978978956867989+68946814714702602624724746878989+78989+99+89+++/9+++//++/+//////////////////////////9++89+9++////////////+//9++++/78967957856857935767978+67946846845856889+++/89+89+78+67967989+468468468679789689357036z26z2624746867989+57935867999+//////++/789679578468358247357358358137036z26y15x05y15y15x05z26z26z26136036147137247357357357579468358247247358568789579468468679679679568789++/78+67946824714724714713724703625756867956846857856867999+67956867967967999+9+/89+78+88+88+89+89+99+78+78957856888+45856824724724735824735746867967978989+88+67989+9++99+++/+//.4.//////9++67956868946845856856867946856846856846846856867957868978999+9++9++78+9++89+++/78+89+78+568357147z26026z2602614735746845835845856846856846867978968968967957967914714735878+112",
-            "+//9++468z26y15x05y15z26z26136147147247247357358468357357257358247137z26y15x05vz4uy4sx3uy4ty3sx2sx3tx3uy4w04w04x15y15247358026y15y15x05w04z26026036247247247357358357458247247247137z26026z26z26z26z26357036y15wz4x05vz4w04x05137036247026136136136137036136026036036036257247137247458468468468468247458357468578679789568568136036136136z26z26z26147468358147036y15y15uy4uy4x05z15z25z26036z25036z26137247468358247036y15z26036y15wz4w04vz4w05w04vy4uy4uy3tx3uy3vz4x15z2603635713714724724735745846824724735803603603624724746824724724724746825724713613724756846867957978989+789468468468358358458358357358468458357357247247247136026y15x05x15x05y15z26y15z26z25y15z26137358358568468458358357026x04y15y15y15036y15036036026136y15026137257136247026z26z26y25y15026137358357147y15y1513703624745856867989+88+78989+78978988+67967978957978978+89+679578679579568357247137z26z26x05vz4tx3sx3tx3tx3wz4z2513756878989+89+89+89+789468136z26y15uy3w04w05wz4tx3sx3sx3qv1pu1pu1qv2sx3rw2sx2sx3tx3sx3tx3ty3vz4x04y15036x15026y15137147247147247468468468578578468358468468358458579579679579679468357357247357147z25y15z15y15026z2624735835714703602603603624703602603635835756868957846867967988+7897897897895784683573583583575799++67956835789+247036y15y15y15w04y15y15vz4x05z25036137357247036247136247247137247247247036y15vz4sx3sw2rv2qv1rw2vz4y1535867978989+89+789679679468468147026y15w04x05x05w05wz4wz4tx3tx3tx3sx3sx3sx3sx3uy3uy4uy4w04w05z26z26y15x05y15137137z26z26z26026036137147357137247247247247137247137036z26y15z26y15w04vz4vz4tx3vz4x05y15x05x05y15x05y15y15x05y25z26036247679468568568468568578789468147026036y15z26x05vy4uy4wz4uy4uy3tx3w04y15z26z26x05y15y15y15z26036z26036579568468247679679568358036036z26y15x15y15y15026z26z25x05w05036137z26147357468679679789789789679679468357468137y15vz4vz4tx3sw2qv2rw2tx3uy3w04x15z26036z26z26247358468247247579247147y15w05z2657989+xxy",
-            "77889+247x15vz4uy4ty3uy4tx3uy3vz4x05y15y15z26z25z25y15026y15y15y15x05uy3sw2rw2ou1pu1pu1pu1glsglslqxnt0ou1rw2qv1sw2sw2ty3uy3ty3tx3sw2sw2sx2sw2tx3uy3w04uy4vz4x05w04w04w05vz4x05tx3sw2qv2qv2pu1pu1rw2otzqv2mrxintbgmaek.1.bfl.1.ilrosylpujns.4.mqwptykouqv0ty3uy4tx3qu0vz4w04y15y15y25y15x05z26x15z25y15x04ux1wz3y15qtylpufinimreimknskotjnsfinoquloseim.8.dhmgkpehmlpu.2.dhlfimilpfimehmhkqinsdhmeiocgmaekejqlqxhmt.2.dioglrfkrjnupu1tx3vz4wz4vz4tx3uy3vz4w04w04uy3uy3tx3tx3tx3tx3sx3uy3vz4vz4w05vz4vz4w04247036w04x05x05x05x15z26036z26147357036z26026z25x15y15x15x05w04x05x15x15vz4tx3qtyquzosxdhmgkq.2.cfk.1.jnskotknshlq.8.ehmquyqtyfin.3.cgldgleinmpvquyfinehm.3.ehm.8.ilqmqujntimsgjpimsqv1sx3vz4x05x05036147147036137137147137036z25z26026147036036z26y15z26y15w04vz4uy3qv1nsyjoubfk.6.aejnqww04036247036036137147y15uy4sx3rw2pu1rw2ou1ot0kpxjovdho.5.cgmdipinujpwkqxpu1ns0pu1rw2uy3tx3sx3sx2tx3vz4x15x15x05w05x15z26z26137568036y15z26026z26z26136z26036z26z26x05wz4y15x15vz4ux3kou.5.einlotlpt.1.cgkcfkkoulpumqvorwnqvquzy15y15036357z25z26036136247147136z26z26137x15tw0w04rv0osxmpuoqvnqunqvorwnqvloslotbfj.8.imrfinknqeim.2.gjnlotimsdgm.2.einimsglshls.7.quzw04y15z26z26036z26y15z26y15wz4vz4uy3qv2qv2qv1pu1nt0ns0pu1ou1ou1ot0ou1pu1pu1rv2rw2qv2rw2uy3uy3uy3vz4uy4uy3x05wz4vz4wz4w04wz4x05x15w04x05x05x05x05z25w05x05w04w04vz4uy3tx3uy3ty3qv2pu1ot0jpwpu1pu1pu0kpvfjpbfkbfkintejobflhlrnrxty3w04y15z26026026z25x15x05vz4ty3qu0lpvcgm.1.bfkdhn.6.fkqimrjmsilq.4.hkqhlrcflfjofindgk.2.dgkmpttw0lpt.5.cglehlcglfiodhn.2.imrtx2tx3vz4x05y15z26z25z26136136z26z26x05w04w04ty3rw2pu1rw2nt0jpwaflZeldiplrypu1sw2sw2vz4tx3uy4vz4x05x15w04w04x15y15vz4sx3tx3y1567989+xxy",
-            "wxz89+468y15sx2pu1ou1ns0ms0ou1qv2ty3ty3vz4vz4vz4vz4uy3vz4tx3rw2sx2vz4qv1lszjpx.9.ejqjpylrzms0nt0nt0pu1nt0ou1pu1ot1pu1nt0ou1qv1qv1pu1qv2rv2pu1ot1pu1pu1kqx.31.cfkhlqvz4rw2jntqv1imsnsynsyosy.52.lqxpu1ot1nt0ms0ns0nt0ot1lqxafl.1.ejp.2.bfkfkqmrzot0pu1pu1pu1rv2sw2uy3sx3rw2rv2sw2tx3sx3uy3uy3uy3vz4vz4vz4sx3tx3sw2qv2pv1pv1rw2qv1pu1qv2ou1dhn.56.cgnnt0nt0qv2sw2rw2rw2sw2tx3uy3tx3qv2pu1tx3tx3tx3tx3tx3tx3rw2rw2nsyhmscgl.14.kouqv2qv2ty3tx3qv1qv2pu1pu1nt0chokpwZdk.17.dipmrzot0ou1pu1ou1qv1sw2rw2rw2tx3vz4tx3uy3uy3vy4vz4ty3uy3vz4vz4wz4wz4tx3tx3uy3uy3pu1lrymrylpw.21.mrww04y15koulousw1mrxuy3uy3kns.1.dgk.48.jouqv2qv2sx2sx3tx3uy3rw2qv2qv2pv1mrzdiqbgn.4.chndiohnvnt0kqzms0nt0ot1ms0nt0ou1pu1qv2rw2uy3sx2vz4tx3sw2sw2sw2sw2ty3tx3tx3sw2sx3sx2tx3uy4sx3sx3rw2tx3rw2rw2pu1pv1rv2mry.15.bflqv1tx3uy3uy3tx3sx3ou1msz.51.cglpu1rw2sw2w04uy4sw2sx3rw2rw2pu1nt0jpxafm.8.hnulrzns0ou1qv2qv2rw2tx3rw2qv2pu1ou1nt0pu1rv2vz4468789ijk",
-            "nop679578z26sx3pu1ot1.3.flrou1pu1qv2rv2rw2sw2rv2pu1pu1pu1pu1jpwcgm.148.dipkpwns0nt0ou1ou1ms0ou1ot1ou1pu1ot1ou1qv2pu1pu1ou1lrznt0jovbgn.78.aej.28.bgn.28.Zekgmtkqyms0ms0ot1rw2qv2qv1qv2pu1ot0ot1pu1pu1qv1qv2sx3rw2jovfkq.90.glslqxpu1pu1ms0inv.15.diqekrgmukqyms0nt0pu1ou1pu1pv1sw2pu1qv1rw2qv1qv2rw2pu1ou1pu1pu1qv1qv2pv1ot0ot1nszhms.23.gjodhmbfk.59.ejobgminuhmtfkr.16.Zelinvlqymrzjowiovfks.1.fkrqv1qv2y15247579jkm",
-            "iij568147x05rw2pu1fkp.7.ejqjpxkqylryejq.167.afm.146.bhogmtkqzkrznt0ms0kqzgmt.2.eipdipeipein.120.fkrhmulr0nt0ot1nt0ms0ot1ou1pu1nt0ot1nt0ns0lqxchm.1.ejpcgn.118.rv1tx3y15357568opr",
-            "ppq89+468y15sx3qv1.598.dhnrw2x05247568uvx",
-            "utu///89+036wz4lpv.599.pu1vz4247789rst",
-            "rrr///689026vz4.600.eiprw2026568llm",
-            "mmm++/568z26sw2.601.qv2y15357",
-            ".1.346789358tx3.601.vz4y15ghj",
-            ".1.vwx689036osz.601.rv1wz4",
-            ".1.noq358x05cgm.601.aflvy4",
-            ".1.uwy247wz4.603.nqv",
-            ".1.137358nqu",
-            ".1.z26y15",
-            ".1.x15lpu",
-            ".1.tw0",
-            ".1.hik",
-            "",
-        }
-        local digits = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-        local channel = {}
-        for i = 1, 64 do
-            channel[digits:byte(i)] = math.round((i - 1) * 255 / 63)
-        end
-        local pixels = buffer.create(610 * 36 * 4)
-        for y, row in ipairs(rows) do
-            local offset, i = (y - 1) * 610 * 4, 1
-            while i <= #row do
-                if row:byte(i) == 46 then
-                    local stop = assert(row:find(".", i + 1, true))
-                    offset += 4 * assert(tonumber(row:sub(i + 1, stop - 1)))
-                    i = stop + 1
-                else
-                    local r, g, b = row:byte(i, i + 2)
-                    buffer.writeu8(pixels, offset, channel[r])
-                    buffer.writeu8(pixels, offset + 1, channel[g])
-                    buffer.writeu8(pixels, offset + 2, channel[b])
-                    buffer.writeu8(pixels, offset + 3, 255)
-                    offset += 4
-                    i += 3
-                end
-            end
-        end
-        return pixels
-    end
+    local snowShape = {
+        "=S:O:H:D:D:E:E:F:F9E8E6E4D4C4C4C5C5D5D5D5D6D6D7D8D8D9D:D:D:C;C;C<C=C>C>C>C>C=B=B>C>C>C>C?D?D@D?D@D@C@C@C@C@C?C?C@C?C>B>B>B>C?C@B@C@C>C>C=C=C<C;B;C;C<C<D=D<D<D;D:D:C9D8D8D9E8E9E9E:E;E;F<E<E<E<D=D=D=C=C=C=B>C>C>C?B@B@BAB@C@C@B?B?C?C?C?B@B@B@B?B?B>C>C=C<C=D=D=D=D=D<D=D<E<D;D:D:D:C:C:B:B;B=C>C>D<D;D:D8D6D6C6C6B7B8C8C8C8C8D8D8D9E:E:F;F;F;F<E<F<F=E=D=D>D>C>B>B=B>C>C?C?C@C@C@D@D@D@D@D@D@C@C@C@C@C@C?C?B?B@B?B?C?C?B>C>C=B=C<C<B<B<B<C<D<D<E<E:E9D8D7C6C4D4D4D4D4E4E3E3F4F5F5F6F6F7F7F7F6E6D7D8D8C8C9C:C:C;C<C>D>D>E=D<D<C<C<B<C=B=B=B>C?C@B?B@C@CACAB@C?B?B>B>C>C>B>C>C>C>D=D<E;E:E9D8D8C8C8C8C8D9D:E:E;E:D:G9M=K",
+        "=S:H:D:E:F:F7E4D4C4C5D5D5D6D8D9D:D:C;C<C=C>C>C=B>C>C>C?D?D@D@C@C?C@C?C>B>B?C@B@C>C=C<C;C<C=D<D;D:C9D8D9E9E:E;E<E<E<D=D=C=C>C>C?B@B@B@C?B?C?C@B@B?B>C=C<C=D=D<D=D<D:D:D:C:B;B>C=D;D8D6D6C7B8C8C8C8D9E:F:F;F<F=E=D>D>C>B>C>C?C@C@D@D@D@C@C@C@C?C?B?B?C?B>C=B<C<B<B<C<D<E:E8D6C4D4D4E4E4F5F6F6F7F6E6D8D8C9C:C;C>D>E=D<C<B=B=B>C@B?C@CAB@C?B>C>C>C>C=D<E:E8D8C8C8D9D:E;E:G=K",
+        ":M:E8E4C5D6D9D:C=C>C>C?D@C@C>B>C?C<C<C<D8D9E;E<E=D=B?B@C>C@C?C=D=D<D:C;B=D7D7B8C9E:F<F>D=B?C@D@C@C?C?B>C<B<C;E6C4D3F6F7E7D:C=C=D<C>C?C@C>C>C=D8D8C:E9I",
+    }
 
-    local function snowTexture(pixels)
-        local image
-        local ok, content = pcall(function()
-            local size = Vector2.new(610, 36)
-            image = game:GetService("AssetService"):CreateEditableImage({Size = size})
-            if not image then return nil end
-            image:WritePixelsBuffer(Vector2.zero, size, pixels)
-            return Content.fromObject(image)
-        end)
-        if ok and content then return image, content end
-        if image then image:Destroy() end
-        return nil, nil
-    end
-
-    local function snowStrips(parent, pixels, count)
+    local function snowLayer(parent, name, profile, height, rise, z)
         local gradient = ColorSequence.new({
             ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-            ColorSequenceKeypoint.new(.30, Color3.fromRGB(245, 248, 252)),
-            ColorSequenceKeypoint.new(.53, Color3.fromRGB(221, 231, 244)),
-            ColorSequenceKeypoint.new(.67, Color3.fromRGB(244, 249, 253)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(158, 182, 214)),
+            ColorSequenceKeypoint.new(.24, Color3.fromRGB(246, 249, 253)),
+            ColorSequenceKeypoint.new(.52, Color3.fromRGB(222, 233, 247)),
+            ColorSequenceKeypoint.new(.70, Color3.fromRGB(238, 245, 253)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(168, 189, 215)),
         })
-        for i = 0, count - 1 do
-            local x = math.clamp(math.floor((i + .5) * 610 / count), 3, 606)
-            local top, bottom
-            for y = 0, 35 do
-                if buffer.readu8(pixels, (610 * y + x) * 4 + 3) > 0 then
-                    top, bottom = top or y, y + 1
-                end
+        local rim = create("Frame", {
+            Name = name, BackgroundTransparency = 1, Visible = false,
+            Position = UDim2.fromOffset(-2, -rise), Size = UDim2.new(1, 4, 0, height),
+            Active = false, Selectable = false, ZIndex = z,
+        }, parent)
+        local strips = {}
+        local count = #profile / 2
+        local first = 0
+        while first < count do
+            local top, bottom = profile:byte(first * 2 + 1, first * 2 + 2)
+            local stop = first + 1
+            while stop < count and profile:byte(stop * 2 + 1) == top and profile:byte(stop * 2 + 2) == bottom do
+                stop += 1
             end
-            if top then
-                local strip = create("Frame", {
-                    BackgroundColor3 = white, Active = false, Selectable = false,
-                    Position = UDim2.fromScale(i / count, top / 36),
-                    Size = UDim2.fromScale(1 / count, (bottom - top) / 36),
-                }, parent)
-                create("UIGradient", {Color = gradient, Rotation = 90}, strip)
-            end
+            local strip = create("Frame", {
+                Name = "Snow", BackgroundColor3 = white, Active = false, Selectable = false,
+                Position = UDim2.fromScale(first / count, (top - 48) / 36),
+                Size = UDim2.fromScale((stop - first) / count, (bottom - top) / 36),
+            }, rim)
+            create("UIGradient", {Color = gradient, Rotation = 90}, strip)
+            table.insert(strips, strip)
+            first = stop
         end
+        return rim, strips
     end
 
     function Ui:SetSnow(enabled)
@@ -653,65 +586,40 @@ local Ui = (function()
             return
         end
         if not self.snowEnabled then return end
-
-        local pixels = snowPixels()
-        local image, content = snowTexture(pixels)
-        if image then
-            self.gui.Destroying:Once(function() image:Destroy() end)
-        end
-
-        local function trim(parent, name, height, rise, count, z)
-            local props = {
-                Name = name, BackgroundTransparency = 1, BorderSizePixel = 0,
-                Position = UDim2.fromOffset(-2, -rise), Size = UDim2.new(1, 4, 0, height),
-                Active = false, Selectable = false, Interactable = false, ZIndex = z,
-            }
-            if content then
-                local label = create("ImageLabel", props)
-                local ok = pcall(function() label.ImageContent = content end)
-                if ok then
-                    label.Parent = parent
-                    return label
-                end
-                label:Destroy()
-            end
-            local layer = create("CanvasGroup", props, parent)
-            snowStrips(layer, pixels, count)
-            return layer
-        end
-
         local target = self.window
-        local cap = trim(target.Parent, "WindowSnow", 34, 14, 180, target.ZIndex + 1)
-        local mark = trim(self.watermark, "WatermarkSnow", 24, 10, 132, 20)
-        local keys = trim(self.keybindPanel, "KeybindSnow", 20, 9, 60, 20)
-        local fadeProperty = cap:IsA("ImageLabel") and "ImageTransparency" or "GroupTransparency"
+        local cap, strips = snowLayer(self.root, "WindowSnow", snowShape[1], 34, 14, target.ZIndex + 1)
+        local mark = snowLayer(self.watermark, "WatermarkSnow", snowShape[2], 24, 10, 20)
+        local keys = snowLayer(self.keybindPanel, "KeybindSnow", snowShape[3], 20, 9, 20)
 
-        local height, rise = cap.Size.Y.Offset, -cap.Position.Y.Offset
         local function align()
-            if not target.Parent or not cap.Parent then return end
+            if not cap.Parent or not target.Parent then return end
             local p, a, size = target.Position, target.AnchorPoint, target.Size
-            local factor = self.windowScale.Scale
-            local top = (p.Y.Scale - a.Y * size.Y.Scale * factor) * self.viewport.Y + p.Y.Offset - a.Y * size.Y.Offset * factor
-            local lift = math.min(rise * factor, math.max(0, top) + 2 * factor)
+            local k = self.windowScale.Scale
+            local sy = p.Y.Scale - a.Y * size.Y.Scale * k
+            local oy = p.Y.Offset - a.Y * size.Y.Offset * k
+            local top = sy * self.root.Size.Y.Offset + oy
+            local lift = math.min(14 * k, math.max(0, top) + 2 * k)
             cap.AnchorPoint = Vector2.new(a.X, 0)
-            cap.Position = UDim2.new(
-                p.X.Scale, p.X.Offset + (4 * a.X - 2) * factor,
-                p.Y.Scale - a.Y * size.Y.Scale * factor, p.Y.Offset - a.Y * size.Y.Offset * factor - lift
-            )
-            cap.Size = UDim2.new(size.X.Scale * factor, (size.X.Offset + 4) * factor, 0, height * factor)
+            cap.Position = UDim2.new(p.X.Scale, p.X.Offset + (4 * a.X - 2) * k, sy, oy - lift)
+            cap.Size = UDim2.new(size.X.Scale * k, (size.X.Offset + 4) * k, 0, 34 * k)
         end
+        local lastFade
         local function sync()
-            cap.Visible = self.snowEnabled and target.Visible
-            cap[fadeProperty] = target.GroupTransparency
+            if not cap.Parent then return end
+            local alpha = target.GroupTransparency
+            cap.Visible = self.snowEnabled and target.Visible and alpha < 1
+            if cap.Visible and lastFade ~= alpha then
+                lastFade = alpha
+                for _, strip in ipairs(strips) do strip.BackgroundTransparency = alpha end
+            end
             mark.Visible = self.snowEnabled
             keys.Visible = self.snowEnabled
         end
         self._syncSnow = sync
-        self.gui.Destroying:Once(function() self._syncSnow = nil end)
-        for _, prop in ipairs({"Position", "AnchorPoint", "Size"}) do
-            self:_ownedConnect(target, target:GetPropertyChangedSignal(prop), align)
+        for _, name in ipairs({"Position", "AnchorPoint", "Size"}) do
+            self:_ownedConnect(target, target:GetPropertyChangedSignal(name), align)
         end
-        self:_ownedConnect(target, target.Parent:GetPropertyChangedSignal("Size"), align)
+        self:_ownedConnect(target, self.root:GetPropertyChangedSignal("Size"), align)
         self:_ownedConnect(target, self.windowScale:GetPropertyChangedSignal("Scale"), align)
         self:_ownedConnect(target, target:GetPropertyChangedSignal("Visible"), sync)
         self:_ownedConnect(target, target:GetPropertyChangedSignal("GroupTransparency"), sync)
@@ -2006,7 +1914,6 @@ local Ui = (function()
         end)
 
         self:_createHUD(options)
-        self:SetSnow(options.Snow ~= false)
 
         self:_makeDraggable(self.window, self.toolbar, function(input)
             local p = Vector2.new(input.Position.X, input.Position.Y)
@@ -2166,6 +2073,7 @@ local Ui = (function()
 
         self:_tween(self.window, {GroupTransparency = 0}, .45, Enum.EasingStyle.Quint)
         self:_syncMenuCursor()
+        safe(function() self:SetSnow(options.Snow ~= false) end)
         return self
     end
 
@@ -5743,6 +5651,7 @@ local Ui = (function()
             for _, t in pairs(properties) do pcall(function() t:Cancel() end) end
         end
         table.clear(self.connections)
+        self._syncSnow = nil
         table.clear(self.repaint)
         table.clear(self.tweens)
         table.clear(self.tweenGoals)
