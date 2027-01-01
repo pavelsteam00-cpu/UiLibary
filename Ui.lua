@@ -557,7 +557,13 @@ local Ui = (function()
             Position = UDim2.fromOffset(-2, -rise), Size = UDim2.new(1, 4, 0, height),
             Active = false, Selectable = false, ZIndex = z,
         }, parent)
-        local strips = {}
+        local seam = create("Frame", {
+            Name = "SnowBase", BackgroundColor3 = Color3.fromRGB(228, 238, 249),
+            Position = UDim2.fromScale(0, (rise - 2) / height),
+            Size = UDim2.fromScale(1, 4 / height),
+            Active = false, Selectable = false, ZIndex = 1,
+        }, rim)
+        local strips = {seam}
         local count = #profile / 2
         local first = 0
         while first < count do
@@ -566,16 +572,20 @@ local Ui = (function()
             while stop < count and profile:byte(stop * 2 + 1) == top and profile:byte(stop * 2 + 2) == bottom do
                 stop += 1
             end
+            local crest = (top - 48) / 36
+            local base = (bottom - 48) / 36
+            local upper = math.min(crest, (rise - 2.5) / height - (17 / 36 - crest) * .45)
+            local lower = math.max(base, (rise + 2.5) / height)
             local strip = create("Frame", {
-                Name = "Snow", BackgroundColor3 = white, Active = false, Selectable = false,
-                Position = UDim2.fromScale(first / count, (top - 48) / 36),
-                Size = UDim2.fromScale((stop - first) / count, (bottom - top) / 36),
+                Name = "Snow", BackgroundColor3 = white, Active = false, Selectable = false, ZIndex = 2,
+                Position = UDim2.fromScale(first / count, upper),
+                Size = UDim2.fromScale((stop - first) / count, lower - upper),
             }, rim)
             create("UIGradient", {Color = gradient, Rotation = 90}, strip)
             table.insert(strips, strip)
             first = stop
         end
-        return rim, strips
+        return rim, strips, seam
     end
 
     function Ui:SetSnow(enabled)
@@ -587,7 +597,7 @@ local Ui = (function()
         end
         if not self.snowEnabled then return end
         local target = self.window
-        local cap, strips = snowLayer(self.root, "WindowSnow", snowShape[1], 34, 14, target.ZIndex + 1)
+        local cap, strips, seam = snowLayer(self.root, "WindowSnow", snowShape[1], 34, 14, target.ZIndex + 1)
         local mark = snowLayer(self.watermark, "WatermarkSnow", snowShape[2], 24, 10, 20)
         local keys = snowLayer(self.keybindPanel, "KeybindSnow", snowShape[3], 20, 9, 20)
 
@@ -599,6 +609,7 @@ local Ui = (function()
             local oy = p.Y.Offset - a.Y * size.Y.Offset * k
             local top = sy * self.root.Size.Y.Offset + oy
             local lift = math.min(14 * k, math.max(0, top) + 2 * k)
+            seam.Position = UDim2.fromOffset(0, lift - 2 * k)
             cap.AnchorPoint = Vector2.new(a.X, 0)
             cap.Position = UDim2.new(p.X.Scale, p.X.Offset + (4 * a.X - 2) * k, sy, oy - lift)
             cap.Size = UDim2.new(size.X.Scale * k, (size.X.Offset + 4) * k, 0, 34 * k)
